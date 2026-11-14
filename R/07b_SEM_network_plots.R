@@ -1,5 +1,5 @@
 # 07b_SEM_network_plots.R
-# Fig. S40 rebuilt for the reanalysis (Science review round 1, R1,9): DAG
+# Fig. S41 (Fig. S40 before the 2026-11-11 renumber; folder and file names keep "S40") rebuilt for the reanalysis (Science review round 1, R1,9): DAG
 # network diagrams carrying the island-random-effect Bayesian path slopes
 # (05b, --variant=revised2 --island-re) in place of the LOO-R2 values drawn by
 # 07_DAG_network_plots.R (which stays as the record of the submitted figure).
@@ -8,13 +8,19 @@
 # Created: 2026-10-16
 #
 # Two versions per geomorphology (Simon, 2026-10-15: Fig. S4 keeps the
-# whole-ecosystem role; S40 should show only the tested elements, and both a
+# whole-ecosystem role; S41 should show only the tested elements, and both a
 # current full version and a tested-only version are wanted):
 #   full    every DAG node and edge (thin grey), with the 11 edges tested for
 #           direction drawn in colour: top-down (TD, red) and bottom-up (BU,
 #           green, reversed). Same node layout as Fig. S4.
 #   tested  measured nodes in the SEM equations only; the other fitted paths
 #           thin grey; the 11 direction-tested paths in colour.
+#   additional  (Fig. S42, Simon 2026-11-13) the complement of "tested": the 27
+#           other fitted paths (22 environmental -> biotic, 5 other biotic) in
+#           colour, the 11 direction-tested paths thin grey. These 27 paths have
+#           the SAME direction in both models, so red = slope in the top-down
+#           model, green = slope in the bottom-up model, bowed to opposite sides.
+#   Rscript R/07b_SEM_network_plots.R [--version=full|tested|additional]  (default: all three)
 # Edge width = |standardised slope| (posterior median); solid where the 95% CI
 # excludes zero, dashed where it includes zero; label = signed slope (bold
 # where the CI excludes zero). Top right: mean |slope| over the 11 paths with
@@ -62,6 +68,13 @@ stopifnot(nrow(tested) == 11 * 2 * 2)
 
 # Other fitted (non-overlay) TD paths, for the tested-only version
 other_fitted <- eq_td |> filter(!overlay_path) |> transmute(from = predictor, to = response)
+# Their slopes in both models, for the "additional" version (2026-11-13: the
+# environmental and other biotic paths quoted in the text appeared in no figure)
+other_slopes <- slopes |>
+  filter(!overlay_path) |>
+  transmute(scenario, geomorphology, from = predictor, to = response, estimate,
+            sig = lower95 > 0 | upper95 < 0)
+stopifnot(nrow(other_slopes) == 2 * 2 * nrow(other_fitted)) # every path is in both models
 sem_nodes <- unique(c(eq_td$response, eq_td$predictor))
 
 add_xy <- function(df) {
@@ -145,9 +158,69 @@ draw <- function(geo, version) {
           plot.background = element_rect(fill = "white", colour = "white"),
           plot.margin = margin(10, 20, 10, 20))
 }
+# "additional" version: the 27 non-direction-tested paths in colour ####
+draw_additional <- function(geo) {
+  ap <- other_slopes |> filter(geomorphology == geo) |> add_xy() |> shorten() |>
+    mutate(
+      # both models' arrows run the same way, so bow them to opposite sides
+      side = ifelse(scenario == "TD", 1, -1),
+      # label 62% of the way to the arrowhead (tails fan out of four environmental
+      # nodes; heads are spread over the food web), pushed off the chord to its own side
+      t = 0.62,
+      lab_x = x + t * (xend - x) + side * uy * len * curv * 2 * t * (1 - t),
+      lab_y = y + t * (yend - y) - side * ux * len * curv * 2 * t * (1 - t),
+      lab = sprintf("%+.2f", estimate))
+  stopifnot(nrow(ap) == 2 * nrow(other_fitted))
+  nd <- nodes |> filter(name %in% sem_nodes)
+  bg <- tested |> filter(geomorphology == geo, scenario == "TD") |> add_xy() |> shorten()
+  xr <- range(nodes$x); yr <- range(nodes$y)
+  curve_layer <- function(sc, col, cv) {
+    geom_curve(data = filter(ap, scenario == sc),
+               aes(x = x, y = y, xend = xend, yend = yend,
+                   linewidth = abs(estimate), linetype = ifelse(sig, "solid", "dashed")),
+               colour = col, curvature = cv, alpha = 0.85, lineend = "butt",
+               arrow = arrow(length = unit(0.09, "inches"), type = "open"))
+  }
+  ggplot() +
+    geom_segment(data = bg, aes(x = x, y = y, xend = xend, yend = yend),
+                 colour = "grey75", linewidth = 0.3,
+                 arrow = arrow(length = unit(0.06, "inches"), type = "closed")) +
+    curve_layer("TD", td_col, curv) +
+    curve_layer("BU", bu_col, -curv) +
+    scale_linetype_identity() +
+    scale_linewidth_continuous(range = c(0.25, 1.8), limits = c(0, 1)) +
+    geom_text_repel(data = ap, aes(x = lab_x, y = lab_y, label = lab,
+                                   colour = scenario, fontface = ifelse(sig, "bold", "plain")),
+                    size = 2.5, bg.colour = "white", bg.r = 0.2,
+                    point.size = NA, min.segment.length = Inf, box.padding = 0.03,
+                    force = 0.3, max.overlaps = Inf, seed = 1) +
+    scale_colour_manual(values = c(TD = td_col, BU = bu_col), guide = "none") +
+    geom_point(data = nd, aes(x = x, y = y), size = 0.6) +
+    geom_label(data = nd, aes(x = x, y = y, label = name), colour = "black", size = 3.1,
+               fill = "white", linewidth = 0, label.padding = unit(0.05, "lines"), vjust = 1.5) +
+    annotate("text", x = xr[2], y = yr[2] - c(0, 55), hjust = 1, size = 4,
+             label = c("Slope in the top-down model", "Slope in the bottom-up model"),
+             colour = c(td_col, bu_col)) +
+    labs(title = paste0(ifelse(geo == "Atolls", "Atolls", "High islands"),
+                        ": environmental and other fitted paths"),
+         subtitle = "Standardised path slopes, Bayesian SEM with island random intercept (brms)",
+         caption = paste0(Sys.Date(), "; red = top-down model, green = bottom-up model (same path direction in both); ",
+                          "width = |slope|; solid / bold = 95% CI excludes zero, dashed = includes zero; ",
+                          "grey = the 11 direction-tested paths")) +
+    coord_fixed(clip = "off") +
+    theme_void(base_size = 13) +
+    theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5),
+          plot.caption = element_text(size = 7), legend.position = "none",
+          plot.background = element_rect(fill = "white", colour = "white"),
+          plot.margin = margin(10, 20, 10, 20))
+}
+
+versions <- sub("^--version=", "", grep("^--version=", commandArgs(trailingOnly = TRUE), value = TRUE))
+if (!length(versions)) versions <- c("full", "tested", "additional")
+stopifnot(versions %in% c("full", "tested", "additional"))
 for (geo in c("HighIslands", "Atolls")) {
-  for (version in c("full", "tested")) {
-    p <- draw(geo, version)
+  for (version in versions) {
+    p <- if (version == "additional") draw_additional(geo) else draw(geo, version)
     f <- file.path(out_dir, paste0(Sys.Date(), "_FigS40_", version, "_", geo, ".png"))
     ggsave(f, p, dpi = 300, width = 10, height = 8)
     cat("wrote", f, "\n")
