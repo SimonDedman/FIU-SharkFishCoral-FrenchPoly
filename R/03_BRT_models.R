@@ -216,6 +216,8 @@ gbm.loop(
 ### histogram ####
 dir.create(here("Results", "BRT", "HighIslands"))
 hist(island.brt.df1$chi_benthos_percent)
+# SUPERSEDED 2026-11-13: tripling the rows puts copies of a reef in both CV folds (leaky CV scores).
+# Reported coral-cover fit, one row per reef: R/03c_BRT_coral_reported_fit.R (diagnosis: R/03b).
 tmp <- rbind(island.brt.df1, island.brt.df1, island.brt.df1)
 
 ### gbm.auto combos ####
@@ -278,6 +280,7 @@ gbm.loop(
 ### histogram ####
 hist(atoll.brt.df1$chi_benthos_percent)
 dir.create(here("Results", "BRT", "Atolls"))
+# SUPERSEDED 2026-11-13: see the note at the high-island rbind above; reported fit is R/03c.
 tmp <- rbind(atoll.brt.df1, atoll.brt.df1, atoll.brt.df1)
 
 ### bf check ####
