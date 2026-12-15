@@ -146,7 +146,7 @@ list(
     bayesian_fits,
     {
       reef_data
-      source(here("R", "05_DAG_bayesian_fits.R"))
+      source(here("R", "archive", "05_DAG_bayesian_fits.R"))
       c(
         here(
           "Results",
@@ -179,7 +179,7 @@ list(
     dag_results,
     {
       bayesian_fits
-      source(here("R", "06_DAG_results.R"))
+      source(here("R", "archive", "06_DAG_results.R"))
       list.files(
         here("Results", "DAG"),
         pattern = "_spline\\.(csv|png|Rds|xlsx)$",
@@ -197,7 +197,7 @@ list(
     dag_network_plots,
     {
       dag_results
-      source(here("R", "07_DAG_network_plots.R"))
+      source(here("R", "archive", "07_DAG_network_plots.R"))
       list.files(
         here("Results", "DAG"),
         pattern = "DAG_(Atolls|HighIslands)_spline\\.png$",
@@ -251,13 +251,13 @@ list(
     sem_figures,
     {
       sem_fits
-      for (s in c("14_fig2A_coefficients.R", "07b_SEM_network_plots.R", "13_shark_vs_piscivore_plot.R")) {
+      for (s in c("25_mean_signed_slope.R", "14_fig2A_coefficients.R", "07b_SEM_network_plots.R", "13_shark_vs_piscivore_plot.R")) {
         status <- system2(file.path(R.home("bin"), "Rscript"), here("R", s))
         if (status != 0) stop(s, " exited with status ", status)
       }
       d <- here("Results", "SEM", "variants", "revised2_islandRE")
       c(
-        file.path(d, "Fig2A_SEM_coefficients.png"),
+        file.path(d, "Fig3A_SEM_coefficients.png"),
         list.files(file.path(d, "figS40"), pattern = "\\.png$", full.names = TRUE),
         list.files(d, pattern = "_shark_vs_piscivore_slopes\\.png$", full.names = TRUE)
       )

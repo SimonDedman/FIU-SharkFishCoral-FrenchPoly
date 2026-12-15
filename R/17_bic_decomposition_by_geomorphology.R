@@ -41,6 +41,10 @@ eqs_of <- function(nm) {
 }
 eq_sets <- list(TD = eqs_of("TD"), BU = eqs_of("BU"))
 union_vars <- unique(unlist(lapply(eq_sets, function(e) c(names(e), unlist(e)))))
+# 2026-12-14 (Simon: sicklefin set-up, R/24): a variable that is a response in either model is fitted with the
+# island random intercept in both; where it has no predictors its equation is intercept-only ("1").
+resp_any <- unique(unlist(lapply(eq_sets, names)))
+eq_sets <- lapply(eq_sets, function(e) { for (v in setdiff(resp_any, names(e))) e[[v]] <- "1"; e })
 islands <- levels(dat$island)
 
 # log density of one island's reefs under the fitted ML lme (marginal over the island intercept)
@@ -68,7 +72,7 @@ per_island <- function(eqs) {
     ll <- ll + part
     k <- k + length(fixef(f)) + 2
   }
-  for (v in setdiff(union_vars, names(eqs))) { # exogenous: marginal normal, as in 05b
+  for (v in setdiff(union_vars, names(eqs))) { # exogenous in both models: marginal normal, as in 05b
     x <- dat[[v]]
     d <- dnorm(x, mean(x), sd(x) * sqrt((length(x) - 1) / length(x)), log = TRUE)
     ll <- ll + tapply(d, dat$island, sum)[islands]

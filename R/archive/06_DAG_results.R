@@ -2050,7 +2050,7 @@ ggsave(
 )
 
 
-# Plot BayesR2 bars per group (SM Fig. S41) ####
+# Plot BayesR2 bars per group (SM Fig. S42; S41 before the 2026-11-11 renumber) ####
 # Group means of the per-model Bayesian R2, computed here from `bayesR2`.
 # Previously read from a hand-made pivot (Results/DAG/bayesR2.xlsx, sheet
 # piv.Gp.Means), which no longer exists; replaced 2026-09-24. Groups by model
