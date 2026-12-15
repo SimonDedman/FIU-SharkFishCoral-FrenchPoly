@@ -87,6 +87,7 @@ suppressPackageStartupMessages({
   library(readr)
   library(ggtext)
 })
+source(here("R", "utils", "model_colours.R")) # TD_COL, BU_COL: one definition for all figures
 source(here("R", "utils", "dag_directions.R"))
 
 run_piecewise <- TRUE
@@ -1082,7 +1083,7 @@ if (run_brms_linear) {
     ) +
     facet_wrap(~geomorphology, ncol = 1, scales = "free_y") + # free_y: each facet shows only its own mean row
     scale_colour_manual(
-      values = c("Top-down" = "#F8766D", "Bottom-up" = "#1b9e77")
+      values = c("Top-down" = TD_COL, "Bottom-up" = BU_COL)
     ) + # 2026-11-09: match submitted Fig. 2A (06 L640)
     labs(
       x = "Standardised partial regression coefficient (posterior median, 95% CI)",

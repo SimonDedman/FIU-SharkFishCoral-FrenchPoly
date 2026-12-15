@@ -4,7 +4,8 @@
 # Inputs (Results/SEM/variants/revised2_islandRE/):
 #   brms_slopes_by_geomorphology.csv, brms_mean_abs_slope_by_geomorphology.csv
 # Output: Results/SEM/variants/revised2_islandRE/Fig2A_SEM_coefficients.png
-# Styling matches the submitted Fig. 2A (06_DAG_results.R L640: TopDown #F8766D, BottomUp #1b9e77).
+# Styling matches the submitted Fig. 2A (06_DAG_results.R L640), except the two model colours, which come from
+# R/utils/model_colours.R since 2026-12-15 (colourblind-safe yellow and dark blue; were #F8766D and #1b9e77).
 # Explanatory notes live in the figure caption, not in the plot (Simon, 2026-11-09).
 # The same plot is also drawn by 05b stage E; keep the two in step (styling patched there 2026-11-09).
 # --by-sign (Simon, 2026-12-03: "Recolour 2A", sign first): DRAFT variant written to
@@ -18,6 +19,7 @@ library(dplyr)
 library(readr)
 library(ggplot2)
 library(here)
+source(here("R", "utils", "model_colours.R")) # TD_COL, BU_COL: one definition for all figures
 
 by_sign <- "--by-sign" %in% commandArgs(trailingOnly = TRUE)
 # Signed means are the DEFAULT since 2026-12-14 (Simon: "replace Fig 3 with the new version"): the top rows are
@@ -132,7 +134,7 @@ pl <- ggplot(plot_df, if (by_sign) aes(x = estimate, y = label, colour = sign, s
     scale_shape_manual(values = c("Top-down" = 16, "Bottom-up" = 21)),
     guides(colour = guide_legend(order = 1), shape = guide_legend(order = 2, title = NULL,
                                                                   override.aes = list(fill = "white")))
-  ) else scale_colour_manual(values = c("Top-down" = "#F8766D", "Bottom-up" = "#1b9e77"))) +
+  ) else scale_colour_manual(values = c("Top-down" = TD_COL, "Bottom-up" = BU_COL))) +
   # labels every 0.5; limits = data range (CI ends) with a small margin (Simon, 2026-11-09)
   scale_x_continuous(breaks = seq(-2, 2, 0.5), labels = function(x) format(x, drop0trailing = TRUE),
                      limits = range(c(plot_df$lower95, plot_df$upper95)), expand = expansion(mult = 0.02)) +

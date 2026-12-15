@@ -14,6 +14,7 @@ library(dplyr)
 library(readr)
 library(ggplot2)
 library(here)
+source(here("R", "utils", "model_colours.R")) # TD_COL, BU_COL: one definition for all figures
 
 in_dir <- here("Results", "SEM", "variants", "revised2_islandRE")
 slopes <- read_csv(file.path(in_dir, "brms_slopes_by_geomorphology.csv"), show_col_types = FALSE)
@@ -57,7 +58,7 @@ pl <- ggplot(plot_df, aes(x = estimate, y = label, colour = scenario)) +
   geom_pointrange(aes(xmin = lower95, xmax = upper95),
                   position = position_dodge(width = 0.6), size = 0.3) +
   facet_wrap(~geomorphology, ncol = 2) +
-  scale_colour_manual(values = c("Top-down model" = "#F8766D", "Bottom-up model" = "#1b9e77")) +
+  scale_colour_manual(values = c("Top-down model" = TD_COL, "Bottom-up model" = BU_COL)) +
   scale_x_continuous(breaks = seq(-3, 3, 1), labels = function(x) format(x, drop0trailing = TRUE),
                      limits = range(c(plot_df$lower95, plot_df$upper95)), expand = expansion(mult = 0.02)) +
   labs(x = "Standardised partial regression coefficient (posterior median, 95% CI)",

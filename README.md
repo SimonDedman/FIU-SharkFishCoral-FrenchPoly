@@ -83,7 +83,7 @@ Rscript R/14_fig2A_coefficients.R
 Rscript R/07b_SEM_network_plots.R
 ```
 
-The BIC breakdown behind Fig. 2 and the sensitivity checks quoted in the text follow, in this order (seconds each, no brms refits):
+The BIC breakdown behind Fig. S44 and the sensitivity checks quoted in the text follow, in this order (seconds each, no brms refits):
 
 ```bash
 Rscript R/24_bic_consistent_exogenous.R
@@ -111,12 +111,12 @@ The SEM outputs are not yet in the Dataverse archive and will be added with the 
 | 4 | `04_DAG_consistency.R` | d-separation checks of candidate DAGs | `Results/DAG/consistency/` |
 | 5b | **`05b_SEM_piecewise_brms.R`** | **Reported analysis**: piecewise SEM, Fisher's C, TD vs BU BIC, brms slopes by geomorphology with island random intercept, spline sensitivity | `Results/SEM/variants/revised2_islandRE/` |
 | 25 | `25_mean_signed_slope.R` | Mean of the signed slopes of the 11 tested paths, per model and geomorphology, on each posterior draw (top rows of Fig. 3A) | `brms_mean_signed_slope_by_geomorphology.csv` |
-| 14 | `14_fig2A_coefficients.R` | Fig. 3A (Fig. 2A until 2026-12-11) from the 05b and 25 outputs, no refits; `--abs-means` redraws the earlier panel with mean absolute slopes and chance bands | `Fig3A_SEM_coefficients.png`, `brms_mean_abs_noise_floor.csv` |
+| 14 | `14_fig2A_coefficients.R` | Fig. 2A (the file keeps the name it had as Fig. 3A) from the 05b and 25 outputs, no refits; `--abs-means` redraws the earlier panel with mean absolute slopes and chance bands | `Fig3A_SEM_coefficients.png`, `brms_mean_abs_noise_floor.csv` |
 | 24 | `24_bic_consistent_exogenous.R` | TD vs BU BIC with the same island random intercept for a variable in both models, whether or not it has predictors (reported ΔBIC 21.1); keeps the earlier table and checks it reproduces | `loglik_bic_comparison.csv` |
 | 17 | `17_bic_decomposition_by_geomorphology.R` | Pooled ΔBIC fit term split by island and by geomorphology | `bic_decomposition_by_*.csv` |
 | 19 | `19_atoll_bic_degenerate_fits.R` | Atoll-only ΔBIC with degenerate island-random-effect fits replaced (about 20) | `atoll_bic_*.csv` |
 | 20 | `20_slope_reliability_and_node_bic.R` | Reliability table for the tested slopes; pooled ΔBIC by response variable | `slope_reliability.csv`, `bic_by_node_pooled.csv` |
-| 22 | `22_bic_by_node_geomorphology.R` | Fig. 2: ΔBIC by response variable, split into high islands, atolls, and parameter penalty | `Fig2_bic_by_response.png` |
+| 22 | `22_bic_by_node_geomorphology.R` | Fig. S44 (the file keeps its earlier name): ΔBIC by response variable, split into high islands, atolls, and parameter penalty, with net rows by group; `--colour-variants` draws the palette comparison | `Fig2_bic_by_response.png` |
 | 23 | `23_bic_sicklefin_sensitivity.R` | ΔBIC under three treatments of the sicklefin lemon shark node (as first reported, consistent, removed) | `bic_sicklefin_sensitivity.csv` |
 | 18 | `18_figS43_other_paths_coefficients.R` | Fig. S43: slopes of the 27 fitted paths not tested for direction | `FigS43_*.png` |
 | 15, 21 | `15_benthos_vs_predators.R`, `21_relationship_scatterplots.R` | Raw-data scatterplots of the main relationships (draft SM figures) | `Results/Scatterplots/` |
@@ -129,7 +129,7 @@ The SEM outputs are not yet in the Dataverse archive and will be added with the 
 | 12 | `12_DAG_variant_diagrams.R` | Diagrams of the DAG variants compared in 05b | `Results/DAG/Stylised/` |
 | 5, 6, 7 | `archive/05_DAG_bayesian_fits.R`, `archive/06_DAG_results.R`, `archive/07_DAG_network_plots.R` | Submitted analysis (per-path LOO-R²), kept for the record | `Results/DAG/` |
 
-Helpers: `utils/dag_directions.R` (single source for the TD and BU DAGs), `utils/sem_progress.sh` (progress display for long 05b runs), `utils/strip_brm_dso.R` (strips compiled Stan code from saved brms objects).
+Helpers: `utils/dag_directions.R` (single source for the TD and BU DAGs), `utils/model_colours.R` (the two model colours, one definition for every figure), `utils/sem_progress.sh` (progress display for long 05b runs), `utils/strip_brm_dso.R` (strips compiled Stan code from saved brms objects).
 
 ---
 
@@ -147,8 +147,8 @@ Helpers: `utils/dag_directions.R` (single source for the TD and BU DAGs), `utils
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="figures/main/fig3A_SEM_coefficients.png"><img src="figures/main/fig3A_SEM_coefficients.png" width="380" alt="Fig. 3A: SEM path coefficients"></a><br>
-      <b>Fig. 3A.</b> Standardised partial regression coefficients (posterior median, 95% CI) for the eleven tested paths, top-down (red) and bottom-up (green, the same link reversed), on high islands (i) and atolls (ii). Top row of each panel: mean slope over the eleven paths.<br>
+      <a href="figures/main/fig3A_SEM_coefficients.png"><img src="figures/main/fig3A_SEM_coefficients.png" width="380" alt="Fig. 2A: SEM path coefficients"></a><br>
+      <b>Fig. 2A.</b> Standardised partial regression coefficients (posterior median, 95% CI) for the eleven tested paths, top-down (yellow) and bottom-up (dark blue, the same link reversed), on high islands (i) and atolls (ii). Top row of each panel: mean slope over the eleven paths.<br>
       <em>Source: <code>R/05b_SEM_piecewise_brms.R</code>, <code>R/14_fig2A_coefficients.R</code></em>
     </td>
     <td align="center" width="50%">
@@ -174,7 +174,7 @@ Helpers: `utils/dag_directions.R` (single source for the TD and BU DAGs), `utils
   </tr>
   <tr>
     <td colspan="2">
-      Fig. S41 shows the measured nodes of the SEM with the eleven direction-tested paths in colour (top-down red, bottom-up green). Edge width is the absolute standardised slope; solid edges have 95% CIs excluding zero, dashed edges include zero. <em>Source: <code>R/07b_SEM_network_plots.R</code></em>
+      Fig. S41 shows the measured nodes of the SEM with the eleven direction-tested paths in colour (top-down yellow, bottom-up dark blue). Edge width is the absolute standardised slope; solid edges have 95% CIs excluding zero, dashed edges include zero. <em>Source: <code>R/07b_SEM_network_plots.R</code></em>
     </td>
   </tr>
   <tr>

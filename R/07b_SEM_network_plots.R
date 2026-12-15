@@ -90,8 +90,9 @@ shorten <- function(df, by = 45) {
                xend = xend - ux * by, yend = yend - uy * by)
 }
 
-td_col <- "#F8766D"
-bu_col <- "#1b9e77"
+source(here::here("R", "utils", "model_colours.R")) # TD_COL, BU_COL: one definition for all figures
+td_col <- TD_COL
+bu_col <- BU_COL
 curv <- 0.12
 
 draw <- function(geo, version) {
@@ -149,7 +150,7 @@ draw <- function(geo, version) {
              colour = c(td_col, bu_col)) +
     labs(title = title,
          subtitle = "Standardised path slopes, Bayesian SEM with island random intercept (brms)",
-         caption = paste0(Sys.Date(), "; red = top-down, green = bottom-up; width = |slope|; ",
+         caption = paste0(Sys.Date(), "; yellow = top-down, dark blue = bottom-up; width = |slope|; ",
                           "solid / bold = 95% CI excludes zero, dashed = includes zero")) +
     coord_fixed(clip = "off") +
     theme_void(base_size = 13) +
@@ -204,9 +205,9 @@ draw_additional <- function(geo) {
     labs(title = paste0(ifelse(geo == "Atolls", "Atolls", "High islands"),
                         ": environmental and other fitted paths"),
          subtitle = "Standardised path slopes, Bayesian SEM with island random intercept (brms)",
-         caption = paste0(Sys.Date(), "; red = top-down model, green = bottom-up model (same path direction in both); ",
+         caption = paste0(Sys.Date(), "; yellow = top-down model, dark blue = bottom-up model (same path direction in both); ",
                           "width = |slope|; solid / bold = 95% CI excludes zero, dashed = includes zero; ",
-                          "grey = the 11 direction-tested paths")) +
+                          "grey = the 11 reversed paths")) +
     coord_fixed(clip = "off") +
     theme_void(base_size = 13) +
     theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5),
@@ -223,6 +224,13 @@ for (geo in c("HighIslands", "Atolls")) {
     p <- if (version == "additional") draw_additional(geo) else draw(geo, version)
     f <- file.path(out_dir, paste0(Sys.Date(), "_FigS40_", version, "_", geo, ".png"))
     ggsave(f, p, dpi = 300, width = 10, height = 8)
+    # The SM panels (Figs. S41, S42) are this image with the title margins trimmed. MEASURED 2026-12-15: the
+    # 2026-10-16 and 2026-11-13 "_cropped" files equal their full images at offset (79, 174), size 2866 x 2075.
+    if (version != "full" && requireNamespace("png", quietly = TRUE)) {
+      img <- png::readPNG(f)
+      stopifnot(dim(img)[1] == 2400, dim(img)[2] == 3000)
+      png::writePNG(img[175:(174 + 2075), 80:(79 + 2866), , drop = FALSE], sub("\\.png$", "_cropped.png", f))
+    }
     cat("wrote", f, "\n")
   }
 }
