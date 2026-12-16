@@ -154,10 +154,20 @@ cat("Fit sign fixed by construction: top-down equation larger (top-down-coloured
     "| bottom-up equation larger (bottom-up-coloured *):", paste(pretty[names(star_col)[star_col %in% "BU"]], collapse = ", "),
     "| free:", paste(pretty[names(star_col)[is.na(star_col)]], collapse = ", "), "\n")
 source(here("R", "utils", "model_colours.R")) # TD_COL, BU_COL: one definition for all figures
+# Simon, 2026-12-15: "should the bottom 3 rows have asterisks on predators and benthos?" A net row's sign is fixed
+# only when EVERY guild in it is fixed the same way, because a sum of same-signed terms keeps that sign; one free
+# guild is enough to free the net. Derived here, not typed in.
+grp_star <- vapply(group_levels, function(g) {
+  st <- star_col[names(groups)[groups == g]]
+  if (!anyNA(st) && length(unique(st)) == 1) st[[1]] else NA_character_
+}, character(1))
+cat("Net rows with a fixed sign:", paste(sprintf("%s (%s)", group_levels, ifelse(is.na(grp_star), "free", grp_star)), collapse = "; "), "\n")
 make_plot <- function(td_col = TD_COL, bu_col = BU_COL) {
   row_labels <- setNames(row_levels, row_levels)
   row_labels[pretty] <- ifelse(is.na(star_col), pretty,
                                sprintf("%s<span style='color:%s'>**\\***</span>", pretty, c(TD = td_col, BU = bu_col)[star_col]))
+  row_labels[group_levels] <- ifelse(is.na(grp_star), group_levels,
+                                     sprintf("%s<span style='color:%s'>**\\***</span>", group_levels, c(TD = td_col, BU = bu_col)[grp_star]))
   p <- ggplot(fig, aes(dBIC_BU_minus_TD, label, fill = favours)) +
     geom_col(width = 0.7) +
     geom_vline(xintercept = 0) +
